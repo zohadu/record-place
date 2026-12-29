@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>record.place</title>
-<meta name="claude:search" content="record.place: a minimal sound art project of abstract experiments made from field recordings, each tied to one location. Walks are listed by date and place with numbered pieces you can play inline, with a waveform and GPS coordinates linking to OpenStreetMap. Plain off-white monospace layout, like a sound art catalogue or sound map index. A faint speckled ink print of an abstract figure sits behind the contact view. A separate contact view shows a photo, a short statement, an email address and links to the music on streaming services.">
+<meta name="claude:search" content="record.place: a minimal sound art project of abstract experiments made from field recordings, each tied to one location. Walks are listed by date and place with numbered pieces you can play inline, with a waveform and GPS coordinates linking to OpenStreetMap. Plain off-white monospace layout, like a sound art catalogue or sound map index. A faint speckled ink print of an abstract figure sits behind the contact view. A submit view explains how to send in field recordings by WeTransfer, with a message template to copy. A separate contact view shows a photo, a short statement, an email address and links to the music on streaming services.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
@@ -36,7 +36,7 @@ h1 a{text-decoration:none}
 </style>
 <header>
   <h1><a href="#">RECORD.PLACE</a></h1>
-  <nav><button id="aboutBtn" aria-expanded="false" aria-controls="about">About</button><a href="#contact" id="contactLink">Contact</a></nav>
+  <nav><button id="aboutBtn" aria-expanded="false" aria-controls="about">About</button><a href="#submit" id="submitLink">Submit</a><a href="#contact" id="contactLink">Contact</a></nav>
 </header>
 <div id="index">
 <p class="intro">Experiments, each grown from a single spot. A walk, a stop, a recording. Then the sound is taken home and cut, slowed, layered and folded until the place is barely there. The coordinates mark where each piece began.</p>
@@ -86,6 +86,47 @@ footer{font-size:13px;color:var(--dim);border-top:1px solid var(--wave);padding-
   <a class="back" href="#">&larr; Back to the pieces</a>
 </section>
 
+<style>
+#submit-view{max-width:62ch;margin-bottom:48px}
+#submit-view h2{font-size:15px;font-weight:700;margin:0 0 18px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+#submit-view .rules{color:#b9b9b2;padding-left:1.2em;margin:0 0 28px}
+#submit-view .rules li{margin-bottom:4px}
+#submit-view h3{font-size:15px;font-weight:700;margin:32px 0 10px}
+.steps{padding-left:1.4em;margin:0 0 20px}.steps li{margin-bottom:6px}
+#tpl{font:inherit;font-size:14px;line-height:1.7;border:1px solid #4a4a46;padding:14px;margin:0 0 14px;white-space:pre-wrap;color:#d6d6d0}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.acts button,.acts .btn{font:inherit;font-weight:700;border:0;padding:12px 20px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.acts button{background:var(--hot);color:#fff}.acts .btn{background:var(--ink);color:var(--bg)}
+.acts button:focus-visible,.acts .btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.small{font-size:13px;color:var(--dim)}
+</style>
+<section id="submit-view" hidden>
+  <h2>SUBMIT</h2>
+  <p>Recorded somewhere interesting and bent it into something new? Hand over both. Accepted pieces get a number, coordinates, and credit to whatever you go by.</p>
+  <ul class="rules">
+    <li>One spot per submission, with its coordinates.</li>
+    <li>A piece made from the recording, no longer than 10 minutes.</li>
+    <li>The untouched source recording, at least 3 minutes of it.</li>
+    <li>WAV or MP3.</li>
+    <li>Only sound you recorded and made yourself.</li>
+  </ul>
+  <h3>How to send</h3>
+  <ol class="steps">
+    <li>Go to <a href="https://wetransfer.com">wetransfer.com</a> and send a transfer by email to <strong>zohadu@gmail.com</strong>.</li>
+    <li>Attach the piece and the source recording.</li>
+    <li>Copy the text below into the transfer's message field and fill it in.</li>
+  </ol>
+  <pre id="tpl">Name / pseudonym / tag:
+Link (optional):
+Coordinates:
+Date recorded:
+About it (optional):
+
+I made this recording and agree to it being shown on record.place.</pre>
+  <div class="acts"><button type="button" id="copyTpl">Copy text</button><a class="btn" href="https://wetransfer.com">Open WeTransfer</a></div>
+  <p class="small">Whatever you go by is shown beside the number, linked to your site if you give one. Your email stays private.</p>
+</section>
+
 <footer>Field recordings, reworked. One place per piece. Set in JetBrains Mono.</footer>
 </main>
 
@@ -97,6 +138,7 @@ footer{font-size:13px;color:var(--dim);border-top:1px solid var(--wave);padding-
 //   source = the untouched field recording (optional, leave it out if you don't want it)
 //   note   = title (optional), lat/lon = coordinates of the spot
 //   place  = place name for the walk (optional)
+//   by     = contributor name/tag (optional), link = their site (optional)
 // Numbers (001, 002...) are worked out automatically.
 const walks = [
   { date: "2026-12-21", recs: [
@@ -128,7 +170,7 @@ document.getElementById("log").innerHTML = walks.map(w => `
     ${w.recs.map(r => { const i = items.push(r) - 1; const n = String(num--).padStart(3,"0"); return `
     <div class="rec" data-i="${i}">
       <button class="play" aria-label="Play recording ${n}">${PLAY}</button>
-      <div class="meta"><b>${n}</b>${r.note ? `<span>${esc(r.note)}</span>` : ""}
+      <div class="meta"><b>${n}</b>${r.by ? (r.link ? `<a href="${esc(r.link)}">by ${esc(r.by)}</a>` : `<span>by ${esc(r.by)}</span>`) : ""}${r.note ? `<span>${esc(r.note)}</span>` : ""}
         <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=19/${r.lat}/${r.lon}">${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}</a>
         <span class="t">${fmtT(NaN)}</span></div>
       ${r.source ? `<div class="ver" role="group" aria-label="Version"><button data-v="file" aria-pressed="true">piece</button><button data-v="source" aria-pressed="false">source</button></div>` : ""}
@@ -167,8 +209,7 @@ async function loadPeaks(i) {
       peaks[f] = out.map(v => v / mx); durs[f] = ab.duration;
     } catch (e2) { peaks[f] = []; }
   }
-  showDur(i);
-  draw(i);
+  items.forEach((_, j) => { if (src(j) === f) { showDur(j); draw(j); } });
 }
 function showDur(i) { row(i).querySelector(".t").textContent = fmtT(durs[src(i)]); }
 
@@ -228,9 +269,12 @@ document.getElementById("log").addEventListener("keydown", e => {
 });
 
 const route = () => {
-  const c = location.hash === "#contact";
+  const c = location.hash === "#contact", sb = location.hash === "#submit";
   document.getElementById("contact-view").hidden = !c;
-  document.getElementById("index").hidden = c;
+  document.getElementById("submit-view").hidden = !sb;
+  document.getElementById("index").hidden = c || sb;
+  document.getElementById("submitLink").setAttribute("aria-current", sb ? "page" : "false");
+  if (sb) { audio.pause(); if (cur >= 0) setBtn(cur, false); }
   document.body.classList.toggle("contact", c);
   document.getElementById("contactLink").setAttribute("aria-current", c ? "page" : "false");
   if (c) { audio.pause(); if (cur >= 0) setBtn(cur, false); } else items.forEach((_, i) => draw(i));
@@ -239,10 +283,14 @@ const route = () => {
 addEventListener("hashchange", route);
 document.getElementById("listen").innerHTML = listen.map(([n, u]) => `<li><a href="${esc(u)}">${esc(n)}</a></li>`).join("");
 const ab = document.getElementById("aboutBtn"), about = document.getElementById("about");
-ab.addEventListener("click", () => { if (location.hash === "#contact") location.hash = ""; about.hidden = !about.hidden; ab.setAttribute("aria-expanded", String(!about.hidden)); });
+ab.addEventListener("click", () => { if (location.hash === "#contact" || location.hash === "#submit") location.hash = ""; about.hidden = !about.hidden; ab.setAttribute("aria-expanded", String(!about.hidden)); });
 
 items.forEach((_, i) => { draw(i); loadPeaks(i); });
 route();
+document.getElementById("copyTpl").addEventListener("click", e => {
+  const btn = e.currentTarget;
+  navigator.clipboard.writeText(document.getElementById("tpl").textContent).then(() => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy text", 2000); }).catch(() => { btn.textContent = "Select the text above to copy"; });
+});
 const ro = new ResizeObserver(() => items.forEach((_, i) => draw(i)));
 ro.observe(document.getElementById("log"));
 }
