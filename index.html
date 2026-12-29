@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>record.place</title>
+<meta name="claude:search" content="record.place: a minimal sound art project of abstract experiments made from field recordings, each tied to one location. Walks are listed by date and place with numbered pieces you can play inline, with a waveform and GPS coordinates linking to OpenStreetMap. Plain off-white monospace layout, like a sound art catalogue or sound map index. A faint speckled ink print of an abstract figure sits behind the contact view. A separate contact view shows a photo, a short statement, an email address and links to the music on streaming services.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121211;--ink:#ECECE7;--dim:#8f8f88;--wave:#3a3a37;--hot:#ff4f1f;--bar:#6c6c66}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px;position:relative}
+body::before,body::after{content:"";position:fixed;top:0;right:0;height:100vh;height:100dvh;aspect-ratio:342/493;max-width:100vw;background:url(art-figure.jpg) center/cover no-repeat;pointer-events:none;z-index:-1}
+body::before{opacity:.08;filter:grayscale(1) contrast(1.3) invert(1);-webkit-mask-image:linear-gradient(to right,transparent,#000 22%);mask-image:linear-gradient(to right,transparent,#000 22%)}
+body::after{opacity:.17;filter:grayscale(1) contrast(1.6) invert(1);-webkit-mask-image:radial-gradient(ellipse 42% 36% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 42% 36% at 50% 50%,#000 30%,transparent 100%)}
+body:not(.contact)::before,body:not(.contact)::after{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px;margin-bottom:28px}
+h1{font-size:clamp(28px,7.4vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+nav{display:flex;gap:16px;flex:none}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+nav a:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+h1 a{text-decoration:none}
+#aboutBtn{font:inherit;background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 0;min-height:44px}
+.intro{max-width:62ch;margin:0 0 36px}
+#about{max-width:62ch;margin:-16px 0 36px;color:#b9b9b2}
+</style>
+<header>
+  <h1><a href="#">RECORD.PLACE</a></h1>
+  <nav><button id="aboutBtn" aria-expanded="false" aria-controls="about">About</button><a href="#contact" id="contactLink">Contact</a></nav>
+</header>
+<div id="index">
+<p class="intro">Experiments, each grown from a single spot. A walk, a stop, a recording. Then the sound is taken home and cut, slowed, layered and folded until the place is barely there. The coordinates mark where each piece began.</p>
+<p id="about" hidden>An ongoing series of field recordings made on foot with a recorder and microphones, later reworked into abstract pieces. Each one belongs to one exact location. Tap a number to listen, tap the waveform to move through it, switch to source to hear the place as it was recorded, tap the coordinates to stand where it started.</p>
+
+<style>
+.walk{margin-bottom:40px}
+.walk h2{font-size:15px;font-weight:400;margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.walk h2 time{font-weight:700}
+.rec{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--wave)}
+.play{width:44px;height:44px;border:1px solid var(--ink);border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;font:inherit;padding:0}
+.play svg{width:14px;height:14px;fill:currentColor}
+.rec.on .play{background:var(--hot);border-color:var(--hot);color:#fff}
+.play:focus-visible,canvas:focus-visible,#aboutBtn:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}
+.meta b{font-weight:700}
+.meta .t{color:var(--ink);opacity:.75;margin-left:auto}
+.ver{grid-column:2;display:flex;gap:0;font-size:13px}
+.ver button{font:inherit;background:none;border:0;color:var(--dim);cursor:pointer;padding:6px 12px 6px 0;min-height:32px}
+.ver button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.ver button:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+canvas{grid-column:2;width:100%;height:40px;display:block;cursor:pointer;touch-action:manipulation}
+.sample{font-size:13px;color:var(--dim);margin:-28px 0 40px}
+footer{font-size:13px;color:var(--dim);border-top:1px solid var(--wave);padding-top:14px}
+</style>
+<div id="log"></div>
+</div>
+
+<style>
+#contact-view{max-width:62ch;margin-bottom:48px}
+#contact-view h2{font-size:15px;font-weight:700;margin:0 0 18px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+#contact-view .mail{font-size:17px}
+#contact-view figure{margin:0 0 24px}
+#contact-view img{display:block;width:min(100%,420px);height:auto}
+#contact-view h3{font-size:15px;font-weight:700;margin:32px 0 6px}
+.listen{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 20px}
+.listen a{display:inline-flex;align-items:center;min-height:44px}
+#contact-view .back{display:inline-flex;align-items:center;min-height:44px;margin-top:24px;font-size:14px}
+</style>
+<section id="contact-view" hidden>
+  <h2>CONTACT</h2>
+  <figure><img src="contact.jpg" alt="Asleep on a sofa, holding an orange cat that looks up at the camera" width="900" height="900"></figure>
+  <p>Some of these sounds were found on walks, held for a while at one spot and carried home. Others come from older places: tape that's been lost and recovered, worn thin, still holding something. Others come from synthesizers. Sometimes they meet, sometimes they don't.</p>
+  <p class="mail"><a href="mailto:zohadu@gmail.com">zohadu@gmail.com</a></p>
+  <h3>LISTEN</h3>
+  <ul class="listen" id="listen"></ul>
+  <a class="back" href="#">&larr; Back to the pieces</a>
+</section>
+
+<footer>Field recordings, reworked. One place per piece. Set in JetBrains Mono.</footer>
+</main>
+
+<script>
+{
+// ===== EDIT HERE =====
+// One block per walk, newest first. Inside "recs", one line per piece:
+//   file   = the experiment (MP3 in the sounds folder)
+//   source = the untouched field recording (optional, leave it out if you don't want it)
+//   note   = title (optional), lat/lon = coordinates of the spot
+//   place  = place name for the walk (optional)
+// Numbers (001, 002...) are worked out automatically.
+const walks = [
+  { date: "2026-12-21", recs: [
+    { file: "sounds/2026-12-21.mp3", source: "sounds/2026-12-21-source.mp3", lat: 51.915746, lon: 4.481475 }
+  ]}
+];
+// Links to zohadu on streaming services. Replace each with the artist page link
+// (in the app: artist page > Share > Copy link).
+const listen = [
+  ["Spotify",       "https://open.spotify.com/artist/4Qb9nhfEyEsEuc5wrY4jox"],
+  ["Apple Music",   "https://music.apple.com/us/artist/zohadu/1635272752"],
+  ["Deezer",        "https://link.deezer.com/s/35i8xixfEDalOe6ImXw1Q"],
+  ["YouTube Music", "https://music.youtube.com/channel/UC75A7l2WwNlE8A2Ovhijqag"]
+];
+// ===== END OF EDIT AREA =====
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = d => { const [y,m,day] = d.split("-").map(Number); return new Date(y, m-1, day).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); };
+const fmtT = s => isFinite(s) ? Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0") : "–:––";
+const PLAY = '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 10 10"><path d="M2 1h2v8H2zM6 1h2v8H6z"/></svg>';
+
+const total = walks.reduce((n,w) => n + w.recs.length, 0);
+let num = total;
+const items = [];
+document.getElementById("log").innerHTML = walks.map(w => `
+  <section class="walk">
+    <h2><time datetime="${esc(w.date)}">${esc(fmtDate(w.date))}</time>${w.place ? `<span>${esc(w.place)}</span>` : ""}</h2>
+    ${w.recs.map(r => { const i = items.push(r) - 1; const n = String(num--).padStart(3,"0"); return `
+    <div class="rec" data-i="${i}">
+      <button class="play" aria-label="Play recording ${n}">${PLAY}</button>
+      <div class="meta"><b>${n}</b>${r.note ? `<span>${esc(r.note)}</span>` : ""}
+        <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=19/${r.lat}/${r.lon}">${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}</a>
+        <span class="t">${fmtT(NaN)}</span></div>
+      ${r.source ? `<div class="ver" role="group" aria-label="Version"><button data-v="file" aria-pressed="true">piece</button><button data-v="source" aria-pressed="false">source</button></div>` : ""}
+      <canvas tabindex="0" aria-label="Waveform for ${n}, click to seek"></canvas>
+    </div>`; }).join("")}
+  </section>`).join("");
+
+const audio = new Audio();
+audio.preload = "none";
+let cur = -1;
+const peaks = {};
+let actx;
+
+const src = i => items[i][items[i].v || "file"];
+const durs = {};
+
+async function loadPeaks(i) {
+  const f = src(i);
+  if (peaks[f]) { showDur(i); return draw(i); }
+  peaks[f] = [];
+  try {
+    // 1. Waveform file made by make_peaks.py (fast, works for any length)
+    const r = await fetch(f.replace(/\.[^.]+$/, ".peaks.json"));
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    peaks[f] = j.peaks; durs[f] = j.duration;
+  } catch (e) {
+    try {
+      // 2. No waveform file: work it out in the browser at a low sample rate
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const buf = await (await fetch(f)).arrayBuffer();
+      const ab = await new OAC(1, 1, 4000).decodeAudioData(buf);
+      const data = ab.getChannelData(0), N = 600, step = Math.max(1, Math.floor(data.length / N)), out = [];
+      for (let b = 0; b < N; b++) { let m = 0; for (let k = b*step; k < (b+1)*step && k < data.length; k++) { const v = Math.abs(data[k]); if (v > m) m = v; } out.push(m); }
+      const mx = Math.max(...out) || 1;
+      peaks[f] = out.map(v => v / mx); durs[f] = ab.duration;
+    } catch (e2) { peaks[f] = []; }
+  }
+  showDur(i);
+  draw(i);
+}
+function showDur(i) { row(i).querySelector(".t").textContent = fmtT(durs[src(i)]); }
+
+function setVer(i, v) {
+  if ((items[i].v || "file") === v) return;
+  const wasPlaying = cur === i && !audio.paused;
+  items[i].v = v;
+  row(i).querySelectorAll(".ver button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  if (cur === i) { audio.pause(); setBtn(i, false); audio.src = src(i); if (wasPlaying) audio.play().then(() => setBtn(i, true)).catch(() => {}); }
+  loadPeaks(i);
+}
+
+const probe = document.createElement("i"); probe.hidden = true; document.body.append(probe);
+const col = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const row = i => document.querySelector(`.rec[data-i="${i}"]`);
+
+function draw(i) {
+  const c = row(i).querySelector("canvas"), w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
+  c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext("2d"); g.scale(dpr, dpr);
+  const cBar = col("--bar"), cHot = col("--hot");
+  const p = peaks[src(i)] || [], prog = i === cur && audio.duration ? audio.currentTime / audio.duration : 0;
+  const n = Math.max(20, Math.floor(w / 3)), bw = w / n;
+  for (let b = 0; b < n; b++) {
+    let v = .06;
+    if (p.length) { const a0 = Math.floor(b * p.length / n), a1 = Math.max(a0 + 1, Math.floor((b + 1) * p.length / n)); v = .04; for (let k = a0; k < a1; k++) v = Math.max(v, p[k] || 0); }
+    const bh = v * (h - 2);
+    g.fillStyle = (b / n) < prog ? cHot : cBar;
+    g.fillRect(b * bw, (h - bh) / 2, Math.max(1, bw - 1), bh);
+  }
+}
+
+function setBtn(i, on) { const r = row(i); r.classList.toggle("on", on); r.querySelector(".play").innerHTML = on ? PAUSE : PLAY; }
+
+function toggle(i, at) {
+  if (cur !== i) {
+    if (cur >= 0) { setBtn(cur, false); const old = cur; cur = i; draw(old); }
+    cur = i; audio.src = src(i); loadPeaks(i);
+  }
+  if (at != null) { const go = () => { audio.currentTime = at * audio.duration; draw(i); }; audio.duration ? go() : audio.addEventListener("loadedmetadata", go, { once: true }); }
+  if (audio.paused || at != null) audio.play().then(() => setBtn(i, true)).catch(() => {});
+  else { audio.pause(); setBtn(i, false); }
+}
+
+audio.addEventListener("timeupdate", () => cur >= 0 && draw(cur));
+audio.addEventListener("ended", () => { setBtn(cur, false); draw(cur); });
+
+document.getElementById("log").addEventListener("click", e => {
+  const r = e.target.closest(".rec"); if (!r) return;
+  const i = +r.dataset.i;
+  if (e.target.closest(".ver button")) setVer(i, e.target.closest(".ver button").dataset.v);
+  else if (e.target.closest(".play")) toggle(i);
+  else if (e.target.tagName === "CANVAS") { const b = e.target.getBoundingClientRect(); toggle(i, (e.clientX - b.left) / b.width); }
+});
+document.getElementById("log").addEventListener("keydown", e => {
+  if (e.target.tagName === "CANVAS" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(+e.target.closest(".rec").dataset.i); }
+});
+
+const route = () => {
+  const c = location.hash === "#contact";
+  document.getElementById("contact-view").hidden = !c;
+  document.getElementById("index").hidden = c;
+  document.body.classList.toggle("contact", c);
+  document.getElementById("contactLink").setAttribute("aria-current", c ? "page" : "false");
+  if (c) { audio.pause(); if (cur >= 0) setBtn(cur, false); } else items.forEach((_, i) => draw(i));
+  scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0));
+};
+addEventListener("hashchange", route);
+document.getElementById("listen").innerHTML = listen.map(([n, u]) => `<li><a href="${esc(u)}">${esc(n)}</a></li>`).join("");
+const ab = document.getElementById("aboutBtn"), about = document.getElementById("about");
+ab.addEventListener("click", () => { if (location.hash === "#contact") location.hash = ""; about.hidden = !about.hidden; ab.setAttribute("aria-expanded", String(!about.hidden)); });
+
+items.forEach((_, i) => { draw(i); loadPeaks(i); });
+route();
+const ro = new ResizeObserver(() => items.forEach((_, i) => draw(i)));
+ro.observe(document.getElementById("log"));
+}
+</script>
+</body>
+</html>
